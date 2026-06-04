@@ -1,0 +1,22 @@
+version: 0.1.0
+
+project: andr-s-organization/Lite3-policy-training
+
+jobs:
+
+  train: # Only checks that things are loading
+    type: test
+    package:
+      docker:
+        build:
+          dockerfile: ./Dockerfile
+    runtime:
+      simulator: _
+      framework: _
+    timeout: 9999 #minutes
+    scenarios:
+      defaults: # Global to all scenarios, and overriden in specific scenarios.
+        output_dirs: ["output", "logs"]
+      settings:
+        - name: train
+          run: "python scripts/reinforcement_learning/rsl_rl/train.py --task=Rough-Deeprobotics-Lite3-v0 --headless --run_name high_steps --log_project_name Lite3 --logger wandb --max_iterations 10000 --experiment_name step-size-25cm" # when using pytest or ros2 launch_pytest
