@@ -6,4 +6,4 @@
 	url = https://github.com/isaac-sim/IsaacLab.git
 [submodule "patches/egl_probe"]
 	path = patches/egl_probe
-	url = https://github.com/StanfordVL/egl_probe.git
+	url = https://github.com/azazdeaz/egl_probe.git

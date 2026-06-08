@@ -11,7 +11,7 @@ conda-pypi-map = { "https://prefix.dev/conda-forge" = "patches/conda_pypi_map.js
 format = "isort ."
 check-style = "isort --check-only ."
 type-check = "pyright"
-train = "LD_PRELOAD=$CONDA_PREFIX/lib/libhdf5.so:$CONDA_PREFIX/lib/libhdf5_hl.so python scripts/reinforcement_learning/rsl_rl/train.py"
+train = "LD_PRELOAD=$CONDA_PREFIX/lib/libhdf5.so:$CONDA_PREFIX/lib/libhdf5_hl.so python scripts/reinforcement_learning/rsl_rl/train.py  --task=Rough-Deeprobotics-Lite3-v0"
 play = "LD_PRELOAD=$CONDA_PREFIX/lib/libhdf5.so:$CONDA_PREFIX/lib/libhdf5_hl.so python scripts/reinforcement_learning/rsl_rl/play.py --task=Rough-Deeprobotics-Lite3-v0 --num_envs=10"
 
 update-submodules = "git submodule update --init --recursive"
