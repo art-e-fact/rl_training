@@ -40,3 +40,6 @@ _build
 CLAUDE.md
 
 **/usd/*
+# pixi environments
+.pixi/*
+!.pixi/config.toml
