@@ -89,18 +89,23 @@ class DeeproboticsLite3RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.events.randomize_push_robot = None
         self.events.randomize_actuator_gains.params["asset_cfg"].joint_names = self.joint_names
 
-        # set terrain generation probability to 0 for boxes and stairs
-        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].proportion = 0.4
-        self.scene.terrain.terrain_generator.sub_terrains["hf_pyramid_slope"].proportion = 0.3
-        self.scene.terrain.terrain_generator.sub_terrains["hf_pyramid_slope_inv"].proportion = 0.3
+        # mix of rough, slopes, and stairs (boxes disabled)
+        self.scene.terrain.terrain_generator.sub_terrains["random_rough"].proportion = 0.25
+        self.scene.terrain.terrain_generator.sub_terrains["hf_pyramid_slope"].proportion = 0.15
+        self.scene.terrain.terrain_generator.sub_terrains["hf_pyramid_slope_inv"].proportion = 0.15
         self.scene.terrain.terrain_generator.sub_terrains["boxes"].proportion = 0.0
-        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs"].proportion = 0.0
-        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs_inv"].proportion = 0.0
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs"].proportion = 0.225
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs_inv"].proportion = 0.225
         # scale down the terrains because the robot is small
-        # self.scene.terrain.terrain_generator.sub_terrains["boxes"].grid_height_range = (0.025, 0.1)
-        # self.scene.terrain.terrain_generator.sub_terrains["boxes"].grid_width = 0.8
         self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_range = (0.01, 0.06)
         self.scene.terrain.terrain_generator.sub_terrains["random_rough"].noise_step = 0.01
+        # match the user's reference staircase: ~10 cm step height, 30 cm tread (step_width).
+        # The default range (0.05, 0.23) is fine but we cap the upper bound so the curriculum
+        # actually exposes the policy to the target step size early on.
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs"].step_height_range = (0.05, 0.25)
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs"].step_width = 0.3
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs_inv"].step_height_range = (0.05, 0.25)
+        self.scene.terrain.terrain_generator.sub_terrains["pyramid_stairs_inv"].step_width = 0.3
 
         # ------------------------------Rewards------------------------------
         self.rewards.action_rate_l2.weight = -0.02 #-0.02
