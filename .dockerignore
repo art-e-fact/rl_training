@@ -1,0 +1,53 @@
+# Git
+.git
+.gitignore
+.gitmodules
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+*.dist-info
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs and outputs (large, can be regenerated)
+logs/
+outputs/
+wandb/
+
+# Docs images (nice to have, not critical for training)
+docs/imgs/
+
+# Temporary
+.pytest_cache
+.coverage
+htmlcov/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

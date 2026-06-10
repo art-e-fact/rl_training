@@ -1,0 +1,152 @@
+[workspace]
+authors = ["Andras Polgar <andras@artefacts.com>"]
+channels = ["https://prefix.dev/conda-forge"]
+name = "rl_training"
+platforms = ["linux-64"]
+version = "0.1.0"
+# Map conda pywin32 to satisfy pypi pywin32 requirement (isaacsim needs pywin32 but it's Windows-only on PyPI)
+conda-pypi-map = { "https://prefix.dev/conda-forge" = "patches/conda_pypi_map.json" }
+
+[tasks]
+format = "isort ."
+check-style = "isort --check-only ."
+type-check = "pyright"
+train = "LD_PRELOAD=$CONDA_PREFIX/lib/libhdf5.so:$CONDA_PREFIX/lib/libhdf5_hl.so python scripts/reinforcement_learning/rsl_rl/train.py  --task=Rough-Deeprobotics-Lite3-v0"
+play = "LD_PRELOAD=$CONDA_PREFIX/lib/libhdf5.so:$CONDA_PREFIX/lib/libhdf5_hl.so python scripts/reinforcement_learning/rsl_rl/play.py --task=Rough-Deeprobotics-Lite3-v0 --num_envs=10"
+
+update-submodules = "git submodule update --init --recursive"
+install-isaaclab = { cmd = "cd IsaacLab && ./isaaclab.sh -i", depends-on = ["update-submodules"] }
+
+[dependencies]
+python = "3.11.*"
+pip = ">=25.1.1,<26"
+numpy = ">=1.26.4,<3"
+pandas = "*"
+pinocchio = "*"
+colorama = "*"
+h5py = "*"
+scipy = "*"
+prettytable = "*"
+toml = "*"
+tqdm = "*"
+isort = "*"
+pyright = "*"
+
+### Isaac Sim Environment-----------------------------------------------------------------------
+# Warning; not as compatible as the other environments; use with caution
+# Isaac Sim 5.1.0 now supports Python 3.11!
+sysroot_linux-64 = ">=2.35"
+# Need newer GCC/binutils to work with glibc 2.39's .relr.dyn sections
+gxx_linux-64 = ">=12"
+gcc_linux-64 = ">=12"
+binutils_linux-64 = ">=2.40"
+cmake = ">3.6"
+# Pin versions required by isaacsim-kernel to override conda's defaults
+psutil = "==5.9.8"
+propcache = "==0.2.1"
+aiohappyeyeballs = "==2.4.4"
+pytz = "==2024.1"
+frozenlist = "==1.5.0"
+charset-normalizer = "==3.3.2"
+watchdog = "==4.0.0"
+aiosignal = "==1.3.2"
+coverage = "==7.4.4"
+typing-extensions = "==4.12.2"
+idna = "==3.10"
+yarl= "==1.18.3"
+multidict = "==6.1.0"
+attrs = "==25.1.0"
+click = "==8.1.7"
+aiohttp = "==3.11.11"
+sympy = "==1.13.3"
+networkx = "==3.3"
+fsspec = "==2024.6.1"
+filelock = "==3.13.1"
+cryptography = "==44.0.0"
+pyyaml = "==6.0.2"
+tornado = "==6.5.1"
+packaging = "==23.0"
+kiwisolver = "==1.4.4"
+cycler = "==0.11.0"
+pyparsing = "==3.0.9"
+fonttools = "==4.55.3"
+contourpy = "==1.3.1"
+matplotlib = "==3.10.3"
+markupsafe = "==2.1.3"
+nest-asyncio = "==1.5.6"
+# Conda pywin32 stub satisfies isaacsim's pywin32 requirement on Linux
+pywin32 = ">=306"
+ipywidgets = "==8.1.5"
+
+[system-requirements]
+libc = "2.35"
+
+[pypi-options]
+extra-index-urls = [
+    "https://download.pytorch.org/whl/cu128"
+]
+index-strategy = "unsafe-best-match"
+
+[pypi-options.dependency-overrides]
+# Careful: Isaac Lab PhysX and Newton may depend on different numpy versions
+numpy = "*"
+torch = "==2.7.1+cu128"
+torchvision = "==0.22.1+cu128"
+pillow = ">=11.0.0"
+scipy = ">=1.16.0"
+pywin32 = "*"
+triton = "==3.3.0"
+requests = "==2.32.5"
+isaacsim-kernel = "==5.1.0.0"
+starlette = "==0.49.1"
+prettytable = "*"
+flatdict = "==4.1.0"
+
+[pypi-dependencies]
+isaacsim = { version = "==5.1.0", index = "https://pypi.nvidia.com", extras = ["all", "extscache"] }
+# Patched egl_probe (CMake 3.5+ fix)
+egl-probe = { path = "patches/egl_probe", editable = true }
+# IsaacLab PhysX packages (editable install from IsaacLab submodule)
+isaaclab        = { path = "IsaacLab/source/isaaclab", editable = true }
+isaaclab-assets = { path = "IsaacLab/source/isaaclab_assets", editable = true }
+isaaclab-tasks  = { path = "IsaacLab/source/isaaclab_tasks", editable = true }
+isaaclab-rl     = { path = "IsaacLab/source/isaaclab_rl", editable = true }
+isaaclab-mimic  = { path = "IsaacLab/source/isaaclab_mimic", editable = true }
+xacrodoc = "*"
+cusrl = { version = "*", extras = ["all"] }
+rsl-rl-lib = "==5.0.1"
+artefacts-cli = "*"
+rl_training = { path = "./source/rl_training", editable = true }
+
+#### GPU Environment-----------------------------------------------------------------------------
+[feature.gpu]
+# Channels would go here.
+
+# Set CUDA_HOME for torch.compile/Triton to find ptxas
+[feature.gpu.activation.env]
+CUDA_HOME = "$CONDA_PREFIX"
+
+[feature.gpu.system-requirements]
+# Thank you to Matthew Feickert for the system requirements tip!
+# https://pixi.sh/latest/workspace/system_requirements/
+# https://matthewfeickert-talks.github.io/reproducible-ml-for-scientists-with-pixi-scipy-2025/cuda-conda
+cuda   = "12"
+[feature.gpu.dependencies]
+# CUDA 12.8 required for Blackwell GPU (sm_120) support with torch.compile/Triton
+# https://pytorch.org/blog/pytorch-2-7/
+cuda-version = "==12.8"
+cuda-nvcc_linux-64 = "12.8.*"
+cuda-toolkit = "12.8.*"
+imageio = ">=2.37.0,<3"
+scikit-image = ">=0.25.2,<0.26"
+
+[feature.gpu.pypi-dependencies]
+# Special thank you to @MiroPsota for these wheels
+# https://github.com/facebookresearch/pytorch3d/discussions/1752?
+pytorch3d = { version = "==0.7.8+5043d15pt2.7.0cu128", index = "https://miropsota.github.io/torch_packages_builder" }
+mujoco = ">=3.3.3"
+mujoco-mjx = "*"
+
+
+[environments]
+default = ["default", "gpu"]

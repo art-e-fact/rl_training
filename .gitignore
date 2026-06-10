@@ -18,6 +18,7 @@
 !.vscode
 
 # Outputs
+exported/
 **/runs/*
 **/logs/*
 **/recordings/*
@@ -39,3 +40,6 @@ _build
 CLAUDE.md
 
 **/usd/*
+# pixi environments
+.pixi/*
+!.pixi/config.toml
